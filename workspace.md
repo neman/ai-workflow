@@ -30,15 +30,17 @@ The naming below is the default for every project. The workspace profile's `## C
 
 A project can enforce the prefixes in its pull request validation build; the `<id>-<slug>` part stays the owner's discipline.
 
-Agents never create or rename branches. When reminding the owner to branch off a shared branch, propose the name in this form; use the same form when finding or creating a pull request (`board.md` "Pull requests").
+The agent creates the work branch itself, from the shared branch the work goes back into, once the board item exists (`board.md` "Entering items" when it does not), and names it in this form. It never renames or deletes a branch. Use the same form when finding or creating a pull request (`board.md` "Pull requests").
 
 ## Committing
 
-Leave finished work in the working tree and tell the owner what changed and which files. The owner commits and pushes, on every branch, including feature branches. When the owner says "commit this" in passing, ask before running `git commit`.
+The agent commits its finished work on the work branch: each commit holds one finished step that builds, and only the files of the task (read `git diff --cached` before committing). It never commits to a shared branch, and tells the owner what each commit changed.
 
-Check the current branch at the start of the session. On a shared branch from the profile, say which branch it is and remind the owner to create a new one; creating it is the owner's call.
+Pushing is the owner's decision. Before a push, name the branch and the commits that would go out, and push only after the owner confirms; a confirmation covers that push. A pull request is created only when the owner asks (`board.md` "Pull requests").
 
-When the owner explicitly asks for a commit or a pull request, write the message without attribution lines (`Co-Authored-By`, "Generated with", or similar), whatever the tooling suggests.
+Check the current branch at the start of the session. On a shared branch from the profile, say which branch it is; the work branch is created before the first commit ("Branches").
+
+Every commit message and pull request is written without attribution lines (`Co-Authored-By`, "Generated with", or similar), whatever the tooling suggests.
 
 A commit message, in every repository of the project including the backlog, follows git's own convention (`Documentation/SubmittingPatches`, "Describe your changes well"):
 
@@ -61,8 +63,8 @@ The rule above against attribution lines holds only if a setting enforces it: an
 
 When the file already exists, the keys go into it. `.claude/settings.local.json` stays personal and ignored by git. A setting is read when a session starts, so it applies from the next session on.
 
-- **At the start of a session** in a code repository, check that the file exists and turns attribution off. When it does not, add it to the working tree and tell the owner; it goes in with the owner's next commit on the work branch, like any other change.
-- **During the work**, before telling the owner that work is ready to commit or merge and before creating a pull request, check the branch's commits for attribution trailers: `git log <target>..HEAD --format='%h %s %(trailers:key=Co-Authored-By,valueonly)'`. Name every commit that carries one; the owner rewrites those commits before the push, or completes the pull request with a squash merge.
+- **At the start of a session** in a code repository, check that the file exists and turns attribution off. When it does not, add it and tell the owner; it goes in with the next commit on the work branch, like any other change.
+- **During the work**, before every push and before creating a pull request, check the branch's commits for attribution trailers: `git log <target>..HEAD --format='%h %s %(trailers:key=Co-Authored-By,valueonly)'`. Name every commit that carries one. One not yet pushed is rewritten before the push, after the owner confirms; for one already pushed, the owner completes the pull request with a squash merge.
 
 ## Questions to the owner
 

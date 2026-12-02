@@ -7,7 +7,7 @@ Rules for an agent working in any code repository of a project that keeps an AI 
 The workspace `AGENTS.md` carries these fields; every rule below that says "from the profile" reads them there.
 
 - `Who works here`: the people who run agent sessions in this workspace. The **owner** of a session is the person running it.
-- `Language`: the language of backlog items and board text.
+- `Language`: the language of backlog items and board text. Everything else written into a repository is in English whatever this field says: code and its comments, configuration files and their comments (`.gitignore`, `.editorconfig`, pipeline YAML), branch names, commit messages and pull requests. That includes the backlog's own configuration files, and it holds even when a file already carries comments in the profile's language: translate those, do not follow them.
 - `Shared branches`: branches that never receive direct commits (`main`, `dev`, `release/*` by default; see "Branches").
 - `Repositories`: the code repositories under the workspace folder.
 - `Backlog`: the relative path of the backlog folder (the one that contains `.ai-workflow/`).

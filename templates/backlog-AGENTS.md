@@ -10,12 +10,13 @@ If `.ai-workflow/` is empty, run `git submodule update --init` first. Before cre
 - Language: <language of items and board text>
 - Board:
   - Tracker: <Azure DevOps | GitHub | none>
-  <!-- The next five lines are the Azure DevOps fields (`.ai-workflow/azure-devops.md` "Setup"); for GitHub they are `Repository: <owner>/<repo>` and `Visibility: <public | private>` (`.ai-workflow/github.md` "Setup"). -->
+  <!-- The next six lines are the Azure DevOps fields (`.ai-workflow/azure-devops.md` "Setup"); for GitHub they are `Repository: <owner>/<repo>` and `Visibility: <public | private>` (`.ai-workflow/github.md` "Setup"). -->
   - Organization: <organization>
   - Project: <project>
   - MCP server: <server name registered with `claude mcp add`>, token in `<env-var>`
   - Pipelines: <yes | no> (the agent registers, configures and runs pipelines; `yes` needs the pipeline scopes on the PAT)
   - Wiki: <yes | no> (the agent reads and edits the project wiki; `yes` needs the Wiki scope on the PAT)
+  - Deploy to test: <wiki folder with one page per release, date format of an entry, board state that means ready for test | none> (`.ai-workflow/skills/deploy-to-test.md`)
   - Work item types: <e.g. Epic → Feature → PBI → Task>
   - Acceptance criteria field: <e.g. `Microsoft.VSTS.Common.AcceptanceCriteria` | none>
   - QA tests from the board: <yes | no>
@@ -41,6 +42,7 @@ If `.ai-workflow/` is empty, run `git submodule update --init` first. Before cre
 - Closing a review: `.ai-workflow/skills/close-review.md`
 - Release notes: `.ai-workflow/skills/release-notes.md`
 - Browser testing: `.ai-workflow/skills/browser-testing.md`
+- Deploy to test: `.ai-workflow/skills/deploy-to-test.md`
 
 ## Project notes
 

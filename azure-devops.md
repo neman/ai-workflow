@@ -1,12 +1,12 @@
 # Azure DevOps board
 
-How the board rules are carried out for a backlog whose profile says `Tracker: Azure DevOps` or `Code host: Azure DevOps`: the MCP server, the token, the scripts and REST calls, the field names, and the pipelines. The rules themselves (what is entered, who confirms it, how board text and pull requests are written) are in `board.md` and apply to every read and write described here: read `board.md` first. Read this file before reading or writing the board or a pull request (work items, review threads, creating a pull request, posting review comments), before writing, registering or running a pipeline or changing a variable group or environment, and before setting up the MCP server. Values marked `<…>` come from the profile's `Board` section or from the person setting things up.
+How the board rules are carried out for a backlog whose profile says `Tracker: Azure DevOps` or `Code host: Azure DevOps`: the MCP server, the token, the scripts and REST calls, the field names, and the pipelines. The rules themselves (what is entered, who confirms it, how board text and pull requests are written) are in `board.md` and apply to every read and write described here: read `board.md` first. Read this file before reading or writing the board or a pull request (work items, review threads, creating a pull request, posting review comments), before writing, registering or running a pipeline or changing a variable group or environment, before reading or changing a wiki page, and before setting up the MCP server. Values marked `<…>` come from the profile's `Board` section or from the person setting things up.
 
 ## Setup
 
 The agent uses Microsoft's Azure DevOps MCP server (`@azure-devops/mcp`, needs Node.js) with a personal access token (PAT). Interactive sign-in works only when the organization is connected to the Microsoft Entra directory that the signed-in account belongs to; an organization whose members sign in with personal accounts rejects it (`TF400813: … is not authorized`, or `invalid_scope`), and the Azure CLI token is rejected the same way. A PAT works in both cases, so it is the default.
 
-Profile fields: `Organization`, `Project`, `MCP server` (the registered server name and the variable that holds the token) and `Pipelines`. They sit under `Board` when Azure DevOps is the tracker, and under `Code host` when it holds only the code.
+Profile fields: `Organization`, `Project`, `MCP server` (the registered server name and the variable that holds the token), `Pipelines` and `Wiki`. They sit under `Board` when Azure DevOps is the tracker, and under `Code host` when it holds only the code.
 
 1. Create a PAT at `https://dev.azure.com/<organization>/_usersSettings/tokens`, signed in with the account you use for the board. Choose "Custom defined" and tick these scopes:
 
@@ -21,7 +21,13 @@ Profile fields: `Organization`, `Project`, `MCP server` (the registered server n
    - [ ] **Environment: Read & manage**: reading environments, their resources and checks.
    - [ ] **Pipeline Resources: Use & manage**: allowing a pipeline to use an environment or a variable group. Without it, the owner clicks "Permit" on the first run.
 
-   These four hold for every environment of the project, production included; "Pipelines" says what the agent may do with them. Anything else (Release, Packaging) stays unticked until a rule here needs it. When a scope is added later, the token must be regenerated and stored again (step 2); a REST call reads the new value at once, the MCP server only after step 4.
+   These four hold for every environment of the project, production included; "Pipelines" says what the agent may do with them.
+
+   Only when the profile's `Board` section says `Wiki: yes` (the agent reads and edits the project wiki, "Wiki" below), also:
+
+   - [ ] **Wiki: Read & Write**: reading wiki pages and creating or changing them. Without it, every wiki call returns `401`.
+
+   Anything else (Release, Packaging) stays unticked until a rule here needs it. When a scope is added later, the token must be regenerated and stored again (step 2); a REST call reads the new value at once, the MCP server only after step 4.
 2. Store it Base64-encoded (`:<PAT>`) in a user environment variable, `<env-var>`. The name is `PERSONAL_ACCESS_TOKEN` for the first organization on this machine and `ADO_PAT_<ORG>` for every further one (`ADO_PAT_CONTOSO` for the organization `contoso`); the profile's `MCP server` line records which one the backlog uses. Either way below works; the script is the default because it refuses an empty or malformed paste.
 
    **With the script.** Run it from this module in PowerShell (5.1 or 7), with the variable name as its only argument. Nothing in the script is edited:
@@ -82,7 +88,7 @@ Profile fields: `Organization`, `Project`, `MCP server` (the registered server n
 
 Notes:
 
-- `-d core work work-items` loads only the project and work item tools; `core` must stay in the list. Pull requests go through the scripts, not the `repositories` domain ("MCP or REST" below); pipelines go through REST as well ("Pipelines" below), so the `pipelines` domain stays out too.
+- `-d core work work-items` loads only the project and work item tools; `core` must stay in the list. Pull requests go through the scripts, not the `repositories` domain ("MCP or REST" below); pipelines and wiki pages go through REST as well ("Pipelines" and "Wiki" below), so the `pipelines` and `wiki` domains stay out too.
 - Never put the PAT itself in `claude mcp add -e …`, in a config file, in the backlog or in a repository: that stores it in plain text. When it expires, repeat step 2 and step 4. How commands and scripts may use it is in "Handling the token" below.
 - Check that the PAT works without the server (`200` = OK):
 
@@ -220,6 +226,28 @@ Applies when the profile's `Board` section says `Pipelines: yes` and the PAT car
 | Read a run: steps and their result, then a step's log | `GET …/build/builds/<runId>/timeline?api-version=7.1`; `GET …/build/builds/<runId>/logs/<logId>?api-version=7.1` |
 
 Print from a run only the failed steps and the last lines of their logs; a whole log costs as much as a whole REST response ("MCP or REST").
+
+## Wiki
+
+Applies when the profile's `Board` section says `Wiki: yes` and the PAT carries the Wiki scope from "Setup". With `Wiki: no` or a token without it, the agent writes the page text into the session and the owner pastes it. Pages go through the REST API with the same token and the same "Handling the token" rules. Base URL: `https://dev.azure.com/<organization>/<project>/_apis/wiki/wikis/<wiki>`, where `<wiki>` is the wiki's name or id from the list call below (a project wiki is named `<project>.wiki`, with spaces replaced by hyphens).
+
+- **A write is shown first**, as for the board: the page path, whether it is created or changed, and the new text, or for a long page the sections that change. Write after the owner confirms; the confirmation covers only those pages. Moving, renaming and deleting a page are named as such and confirmed one by one.
+- **Change the version that was read.** Read the page right before writing and send its `ETag` back in `If-Match`. A write refused for a version mismatch means someone saved the page in the meantime: read it again and show the owner what changed before writing.
+- **Only a project wiki** (`type: projectWiki` in the list call). A code wiki (`codeWiki`) is a folder of a code repository published as a wiki: its pages change through a branch and a pull request, like any other file there.
+- **The body goes as UTF-8 bytes**, otherwise non-ASCII characters are garbled.
+- **Read back after a write** and compare the stored content with what was sent.
+
+| Purpose | Call |
+|---|---|
+| List the wikis of the project (name, id, type) | `GET https://dev.azure.com/<organization>/<project>/_apis/wiki/wikis?api-version=7.1` |
+| List pages under a path | `GET …/pages?path=/<path>&recursionLevel=oneLevel&api-version=7.1` (`full` for the whole tree) |
+| Read a page with its content and `ETag` | `GET …/pages?path=/<path>&includeContent=true&api-version=7.1` |
+| Create a page | `PUT …/pages?path=/<path>&api-version=7.1` with `{ "content": "<markdown>" }`, without `If-Match` |
+| Change a page | the same `PUT` with the header `If-Match: <ETag>` |
+| Move or rename a page | `POST …/pagemoves?api-version=7.1` with `path`, `newPath` and optionally `newOrder` |
+| Delete a page | `DELETE …/pages?path=/<path>&api-version=7.1` |
+
+URL-encode the path (`/Release%20notes`). A `PUT` without `If-Match` on an existing page is refused, and one with `If-Match` on a missing page as well, so a create cannot overwrite and a change cannot create.
 
 ## Entering items
 

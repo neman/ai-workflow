@@ -52,7 +52,7 @@ The backlog is its own repository, not an application. Everything is committed a
 
 Commits and pushes are still the owner's call: commit only when asked, and include only the files from the current work. Other sessions edit and commit the same files in parallel, so read `git diff --cached` before every commit; a file you edited may already be staged by another session.
 
-The profile's `Backlog commits` field names the one standing exception. With `agent, for closing reviews` the agent commits and pushes the backlog itself after closing a review ([Code reviews](#code-reviews), "Closing"), with only the files that closing touched; with `owner`, the default, nothing is committed without being asked. A rejected push means someone pushed in the meantime: `git pull --rebase`, then push again; never force.
+The profile's `Backlog commits` field names the one standing exception. With `agent, for closing reviews` the agent commits and pushes the backlog itself after closing a review ([Code reviews](#code-reviews), "Closing"), with only the files that closing touched. With `agent, for reviews` it does that, and also after the owner reports an approval ([Code reviews](#code-reviews), "Approval"), with only the files that approval names. With `owner`, the default, nothing is committed without being asked. A rejected push means someone pushed in the meantime: `git pull --rebase`, then push again; never force.
 
 ## Item status
 
@@ -203,6 +203,15 @@ A code review of a PR or a branch goes to `code-reviews/<repo>-pr-<id>-<slug>/` 
 - A review of a branch that belongs to an epic with its own plan may stay as a `Code review` section in that plan; do not duplicate it in `code-reviews/`. A standalone review never lives in `tickets/`.
 - Every review session ends, in the conversation, with a verdict the owner can act on, written in the profile's language. That includes a session that only reads a new push. When nothing blocks the PR, say plainly that the owner can approve it. Otherwise, name what blocks it: an unresolved finding, a failing build or test, or a condition such as a companion PR. A condition that does not block the vote, such as the order of merges or when QA may start, is named next to the verdict, not in its place. The agent never casts the vote itself.
 
+### Approval
+
+When the owner reports that they approved a pull request this backlog has a review of, in whatever words, that message is the whole request. The owner does not also have to ask for the record to be updated, committed or pushed:
+
+- Read the PR (the code host's file, "Reading a pull request") and find the owner's approval in it. If it is not there, say so and write nothing.
+- If the PR is already merged or closed without merging, as auto-complete often does right after the approval, close the review by "Closing" below.
+- Otherwise add the approval (who, when) to the review's `Status`, which stays `in-progress`: the review closes with the PR.
+- When the profile's `Backlog commits` is `agent, for reviews`, commit and push ([Git](#git-this-folder)) the review together with the items of this review that the session changed and has not yet pushed, such as a follow-up ticket and its board ids, and nothing else. Otherwise leave them in the working tree and say so.
+
 ### Closing
 
 A review is closed by the agent, not left to the owner to ask for. At the start of every session in the backlog, and whenever the owner asks, list the reviews whose `Status` is `in-progress` and read each one's PR (the code host's file, "Reading a pull request"; the words for its state, approvals and threads are in `board.md` "Pull requests"). A PR that is still open is left alone and not mentioned. For one that is merged or closed without merging, in this order:
@@ -210,7 +219,7 @@ A review is closed by the agent, not left to the owner to ask for. At the start 
 - `Status` becomes `completed` (merged) or `rejected` (closed without merging), with the date, the merge commit, who approved and who merged, and the state of every thread the review posted. A thread still open on a merged PR is named in the status line; the agent does not resolve it.
 - A `## Closing` section (label from the profile's field map) says how the PR ended, whether every condition the findings stated holds (a companion PR merged, a release order kept) and which findings outlive the PR. Each of those is a ticket by the rule above; one that has no ticket yet gets it now, and the review gets the pointer.
 - Every ticket and plan that names the PR gets the merge recorded (date, merge commit) and its checkbox for the PR ticked. Merging does not complete a ticket: that follows [Item status](#item-status).
-- When the profile's `Backlog commits` allows it, commit only those files and push ([Git](#git-this-folder)); otherwise leave them in the working tree and say so.
+- When the profile's `Backlog commits` allows it (`agent, for closing reviews` or `agent, for reviews`), commit only those files and push ([Git](#git-this-folder)); otherwise leave them in the working tree and say so.
 
 The steps are a checklist in `skills/close-review.md`, written so that a subagent on a cheaper model can run them. Its report names the open threads, the unmet conditions and the findings that outlive the PR; the main session reads that report before the push, since those three are the only judgment in the task.
 

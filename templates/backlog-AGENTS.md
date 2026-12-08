@@ -23,7 +23,7 @@ If `.ai-workflow/` is empty, run `git submodule update --init` first. Before cre
 - Code host: <Azure DevOps | GitHub | none; with its own fields beneath when it is not the tracker>
 - Domain docs: <`CONTEXT.md` and `architecture/adr/`; language rules of the glossary when the language is not English>
 - Decisions: `docs/agents/decisions.md`
-- Backlog commits: <owner | agent, for closing reviews>
+- Backlog commits: <owner | agent, for closing reviews | agent, for reviews>
 - Spec-driven changes: <OpenSpec store `<id>` | none>
 - Browser testing: <allowed environment addresses, account, actions left out, secrets file and key for headless runs | pointer to the project doc with them | none>
 

@@ -92,6 +92,10 @@ A token, password or key never goes on a command line, into a URL, a file under 
 
 Write business tests only: tests that check behavior a user can see. Cover a gap in the test harness with an assertion in a business test that fails because of the gap — for example, a document filed under the wrong year folder — rather than a test of the seeding or wiring itself.
 
+## Request validation
+
+A request validator checks only the request's contract; every check that needs the database or other state runs in the handler, which reports it in the same error shape. Before writing or reviewing a validator, read `skills/request-validation.md`: the rule, the reasons and how it looks in each stack.
+
 ## Markdown
 
 Applies to every Markdown file written in the workspace, including backlog items.

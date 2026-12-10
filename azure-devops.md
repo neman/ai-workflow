@@ -109,11 +109,12 @@ These rules apply to every command and script that uses the PAT: REST calls, git
 
 - **Never put the token on a command line.** Not as a git option (`git -c http.extraHeader="Authorization: Basic …"`), not as a `curl -H` or `-u` argument, not inside a URL (`https://<token>@dev.azure.com/…`), and not as an argument to a script. A command line is printed in full when the command fails, is captured by every log that records the run, and is visible in the process list while it runs.
 - **Read it inside the process that sends it.** A script reads the environment variable itself and builds the `Authorization` header in memory, as the check in "Setup" does. The value is never assigned to a variable that is later echoed, and never written to a file.
-- **Give it to git through the environment.** Git (2.31 or newer) takes configuration from environment variables, so the header never appears among the arguments:
+- **The token goes only to Azure DevOps.** A workspace also holds repositories on other hosts (a submodule on GitHub, a package feed), and a header follows whatever URL the command reaches. Before a git command that carries the token, read the remote (`git remote get-url <remote>`); for another host use that host's own credentials (for GitHub, `gh auth`), never this token.
+- **Give it to git through the environment, scoped to the host.** Git (2.31 or newer) takes configuration from environment variables, so the header never appears among the arguments. The key names the host (`http.https://dev.azure.com/.extraHeader`), so git sends the header to `dev.azure.com` only, even when the remote turns out to be somewhere else:
 
   ```powershell
   $env:GIT_CONFIG_COUNT = '1'
-  $env:GIT_CONFIG_KEY_0 = 'http.extraHeader'
+  $env:GIT_CONFIG_KEY_0 = 'http.https://dev.azure.com/.extraHeader'
   $env:GIT_CONFIG_VALUE_0 = "Authorization: Basic $([Environment]::GetEnvironmentVariable('<env-var>','User'))"
   git clone https://dev.azure.com/<organization>/<project>/_git/<repo>
   Remove-Item Env:GIT_CONFIG_COUNT, Env:GIT_CONFIG_KEY_0, Env:GIT_CONFIG_VALUE_0
@@ -121,7 +122,7 @@ These rules apply to every command and script that uses the PAT: REST calls, git
 
   A script that starts git as a child process passes the same three variables in that child's environment only.
 - **Report the error, not the command.** When a call that carries the token fails, show the error text the tool returned (status code, git's last lines). Do not print the command, the request headers or the environment, and catch the failure so the runtime does not print them for you: an unhandled exception from a child process includes its full argument list.
-- **If the token shows up anyway** (in terminal output, a log file, a transcript, a commit, a ticket), tell the owner at once and say where. Delete the log file if it is yours to delete, do not repeat the value in the message, and recommend creating a new PAT and revoking the old one. Then fix what printed it before running it again.
+- **If the token shows up anyway** (in terminal output, a log file, a transcript, a commit, a ticket, or in a request to another host), tell the owner at once and say where. Delete the log file if it is yours to delete, do not repeat the value in the message, and recommend creating a new PAT and revoking the old one. Then fix what printed it before running it again.
 - **A clone or fetch can be cut off by the network.** Retry it up to three times. Before a retry, remove the folder an interrupted clone left behind: it looks like a repository and is not one.
 
 ## MCP or REST

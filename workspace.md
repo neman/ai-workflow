@@ -32,6 +32,20 @@ A project can enforce the prefixes in its pull request validation build; the `<i
 
 The agent creates the work branch itself, from the shared branch the work goes back into, once the board item exists (`board.md` "Entering items" when it does not), and names it in this form. It never renames or deletes a branch. Use the same form when finding or creating a pull request (`board.md` "Pull requests").
 
+### Protected branches
+
+Every shared branch that receives pull requests, and every integration branch, is protected on the code host before the first pull request targets it. An integration branch is a work branch that other work branches merge into through pull requests, such as an epic's branch, and that goes back into a release branch as a whole. The minimum, in every repository:
+
+- at least one approval from someone other than the author;
+- the repository's CI pipeline passes;
+- a pull request is completed by squash.
+
+The branch's merge strategy allows squash only. The one exception is a pull request between two branches that both collect other pull requests, such as a release branch and an integration branch, or two long-lived branches, in either direction. It carries pull requests already squashed, so it is never squashed: squashing drops the commits that make the source an ancestor of the target, and every later merge between the two raises the same conflicts again. It is completed by rebase when it merges without conflicts, and by a merge commit when conflicts were resolved in it. The person who prepares that merge allows rebase or merge on the target branch by hand, completes the pull request, and sets the target back to squash only.
+
+**Warn about it every time.** An agent that comes across such a pull request while it is open, whatever the task that has it reading, reviewing, creating, closing or listing pull requests, warns the owner at once, before anything else. The warning names the pull request, its source and target, and how many pull requests it carries. It also says that the pull request is completed by rebase or merge, never by squash, and that the target's policy is changed by hand for it. When auto-complete is already set to squash, the warning says so first: completing it as set would squash it. A pull request is one of these when its source is a release branch or an integration branch, or when it carries two or more commits that are themselves completed pull requests (`azure-devops.md` "Reading a pull request" says how to tell).
+
+Whoever creates the branch sets the protection up; an agent lists the settings and applies them after the owner confirms. The host's file has the settings and the calls (`azure-devops.md` "Branch policies").
+
 ## Committing
 
 The agent commits its finished work on the work branch: each commit holds one finished step that builds, and only the files of the task (read `git diff --cached` before committing). It never commits to a shared branch, and tells the owner what each commit changed.

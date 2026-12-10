@@ -163,6 +163,7 @@ Used when a review is closed (`backlog.md` "Code reviews", "Closing"), before po
 - `GET …/pullRequests/<id>/threads?api-version=7.1`: every thread with its `status` (`active` and `pending` = open; `fixed`, `wontFix`, `closed` and `byDesign` = resolved; empty on system threads) and comments. The system threads say who approved and who merged the PR, with the time.
 - `GET …/pullRequests/<id>/iterations?api-version=7.1`: one entry per push with its source commit; a review names them as iterations.
 - `GET …/pullRequests/<id>/workitems?api-version=7.1`: the board items linked to the PR.
+- `GET …/pullRequests/<id>/commits?api-version=7.1`: the commits the PR carries. A squash-completed pull request leaves one commit whose message starts with `Merged PR <id>:`, so two or more such commits mean the PR collects other pull requests and must not be squashed (`workspace.md` "Protected branches", "Warn about it every time"). On such a PR, `autoCompleteSetBy` with `completionOptions.mergeStrategy: squash` (or `squashMerge: true`) means auto-complete would squash it.
 
 ### Creating a pull request
 
@@ -182,6 +183,27 @@ Which findings are posted, and in which language, is in `board.md` "Pull request
 - The script reads the thread back and prints its id, comment id, status and author, or fails when the stored text differs from the file. `-WhatIf` prints the request without posting.
 - Behind it: `POST …/pullRequests/<id>/threads?api-version=7.1` with `threadContext.filePath` (leading `/`) and `rightFileStart` / `rightFileEnd`, and `pullRequestThreadContext` with the file's `changeTrackingId` from `GET …/iterations/<n>/changes` and both `iterationContext` comparing iterations set to `n`, which anchors the line on the diff against the common base so it stays in place when later iterations arrive ([REST reference](https://learn.microsoft.com/en-us/rest/api/azure/devops/git/pull-request-threads/create?view=azure-devops-rest-7.1)). The body goes as UTF-8 bytes, otherwise non-ASCII characters are garbled.
 
+## Branch policies
+
+The protection from `workspace.md` "Protected branches", as Azure DevOps policies on the branch. They go through the REST API with the same token and the same "Handling the token" rules, at `https://dev.azure.com/<organization>/<project>/_apis`, and like a pipeline write they are shown to the owner first ("Pipelines").
+
+- **Scope.** Release branches get the policies once, scoped by prefix (`refName: refs/heads/release`, `matchKind: Prefix`), so each new release branch is protected the moment it is pushed. An integration branch has no prefix of its own, since work branches share it, so it gets policies scoped exactly to it when it is created. A repository without release branches protects its main branch.
+- **The minimum as policies:**
+  - `Minimum number of reviewers`: `minimumApproverCount: 1`, `creatorVoteCounts: false`, `resetOnSourcePush: true`;
+  - `Require a merge strategy`: `allowSquash: true` only; for the merge between two collecting branches (`workspace.md` "Protected branches") the person preparing it sets `allowRebase` or `allowNoFastForward` by hand and clears it after completing;
+  - `Build`: `buildDefinitionId` of the repository's `<repo>-ci` pipeline, `queueOnSourceUpdateOnly: true`.
+
+  The project's profile names what its team adds, such as work item linking, comment resolution or a required reviewer group.
+- **Copy, then change the scope.** For a new integration branch, read the policies of the previous one in the same repository, change only `settings.scope`, and create them.
+- **Read back** every policy after a create or change and compare its settings with what was sent.
+
+| Purpose | Call |
+|---|---|
+| List policies | `GET …/policy/configurations?api-version=7.1&$top=1000`; the `repositoryId` and `refName` parameters are ignored, so filter on `settings.scope` after reading |
+| Read one | `GET …/policy/configurations/<id>?api-version=7.1` |
+| Create | `POST …/policy/configurations?api-version=7.1` with `isEnabled`, `isBlocking`, `type: { id }` and `settings`, including `scope: [{ repositoryId, refName, matchKind }]` |
+| Change | `PUT …/policy/configurations/<id>?api-version=7.1` with the whole configuration |
+
 ## Pipelines
 
 Applies when the profile's `Board` section says `Pipelines: yes` and the PAT carries the pipeline scopes from "Setup". With `Pipelines: no` or a token without them, the agent writes the YAML and lists what the owner sets up by hand. Pipelines, variable groups and environments go through the REST API with the same token and the same "Handling the token" rules. Base URL: `https://dev.azure.com/<organization>/<project>/_apis`; variable groups are written at the organization level, `https://dev.azure.com/<organization>/_apis`.
@@ -196,6 +218,7 @@ Applies when the profile's `Board` section says `Pipelines: yes` and the PAT car
 
 ### Writing a pipeline
 
+- **Names follow the repository.** A repository's CI pipeline is `<repo>-ci` in folder `\ci`, and its CD pipeline `<repo>-cd` in folder `\cd`; an additional deploy target appends its name (`<repo>-cd-<target>` in `\cd\<target>`). Build validation in "Branch policies" finds the CI pipeline by this name.
 - **Copy the project's closest pipeline.** List the existing pipelines first (folder and name convention), read the YAML of the one that deploys the most similar service to the same environment, and follow its tasks, artifact handling, configuration transform and step names. Every deviation is named to the owner with its reason before the pipeline is written, not discovered later in a review.
 - **Configuration that `FileTransform` replaces must exist in the file.** JSON variable substitution changes only keys already present in `appsettings.<Environment>.json`; a variable named after a missing key does not add it. So the file in the repository lists every key the server needs, and each variable in the group carries the key's path (`ConnectionStrings.Default`, `Section.Key`, `Section.Array.0`; case-sensitive). The value in the file is empty rather than a placeholder text: an unreplaced empty value stops a service that validates its settings at startup, while a placeholder may be accepted as a valid key. The documentation does not say whether secret variables are substituted; the first run shows it.
 - **Secrets reach a script through `env:`, never inline.** `$(Secret)` inside a script body is written into the script file on the agent; map it to an environment variable of the step and read that.

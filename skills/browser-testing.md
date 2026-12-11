@@ -10,18 +10,15 @@ One subagent runs one section or scenario of the plan, then a fresh one takes th
 
 ## Choosing the tool
 
-**Claude in Chrome is the default.** It runs in the owner's own browser and profile, handles downloads, and the owner can watch the run. The owner signs in to the environment before the run; the agent never types the password. It needs the Claude in Chrome extension in Chrome, Edge or another Chromium browser, and Claude Code signed in with a Claude plan through `/login`: with an API key or a cloud provider it stays off. A session turns it on with `claude --chrome` or `/chrome` (details: `https://code.claude.com/docs/en/chrome`).
+The owner chooses the mode before the run: the main session asks one question with two options, **Watched** and **Unattended**, in the profile's language. When the request already names the mode ("test it without me", "I want to watch"), the main session goes with it and asks nothing.
 
-**Playwright MCP in headless mode** is for the cases Chrome does not fit:
+**Watched (Chrome).** Claude in Chrome runs in a new tab of the owner's own browser and profile; the owner watches live and can stop the run. The owner signs in to the environment before the run; the agent never types the password. It needs the Claude in Chrome extension in Chrome, Edge or another Chromium browser, and Claude Code signed in with a Claude plan through `/login`: with an API key or a cloud provider it stays off. A session turns it on with `claude --chrome` or `/chrome` (details: `https://code.claude.com/docs/en/chrome`).
 
-- several runs at once, each in its own browser: one registered server per run (see "Headless setup"), since in one Chrome the tabs and the session collide;
-- a run without the owner, since headless signs in by itself;
-- a run while the owner works in their own Chrome, which headless leaves untouched;
-- a session that cannot use Claude in Chrome (API key, cloud provider, no browser).
+**Unattended (headless).** Playwright MCP in headless mode signs in by itself and leaves the owner's Chrome free. A plan with several sections runs one subagent per section, in parallel when there is one registered server per run (see "Headless setup"); with one server they run one after another.
 
-Per scenario the two cost about the same in tokens and time: Chrome makes fewer, heavier calls (batched actions, screenshots), headless makes more, lighter ones (short responses, snapshots in files). Downloads are untested headless; a scenario that downloads a file runs in Chrome.
+A session that cannot use Claude in Chrome (API key, cloud provider, no browser) runs Unattended without asking. Downloads are untested headless: a scenario that downloads a file runs in Chrome even when Unattended was chosen, and the owner hears so before the run, since it takes a tab in their browser. The measured cost of each mode is in the project doc the profile's `Browser testing` field names.
 
-The run record names the tool used.
+The run record names the mode and the tool used.
 
 ## Before the first action
 

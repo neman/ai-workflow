@@ -16,7 +16,7 @@ The owner chooses the mode before the run: the main session asks one question wi
 
 **Unattended (headless).** Playwright MCP in headless mode signs in by itself and leaves the owner's Chrome free. A plan with several sections runs one subagent per section, in parallel when there is one registered server per run (see "Headless setup"); with one server they run one after another.
 
-A session that cannot use Claude in Chrome (API key, cloud provider, no browser) runs Unattended without asking. Downloads are untested headless: a scenario that downloads a file runs in Chrome even when Unattended was chosen, and the owner hears so before the run, since it takes a tab in their browser. The measured cost of each mode is in the project doc the profile's `Browser testing` field names.
+A session that cannot use Claude in Chrome (API key, cloud provider, no browser) runs Unattended without asking. Both modes handle downloads. The measured cost of each mode is in the project doc the profile's `Browser testing` field names.
 
 The run record names the mode and the tool used.
 
@@ -31,7 +31,7 @@ The run record names the mode and the tool used.
 - Data the run creates carries the run label from the plan in its name, so runs never mix.
 - Data a step needs but does not test (a client, a sale to act on, a payment) is created through the application's API from the signed-in page, not through its forms. The address and body are copied once from the request the form sends (`read_network_requests` in Chrome; headless, the address from `browser_network_requests` and the body from `browser_network_request` with `part: "request-body"`, never the full details, which carry the `Authorization` header, and never with `filename`, which writes into the working folder) and replayed with `fetch` and the session's token; the profile says where the token is. The forms are used for the steps under test, and for every action the front end completes itself, such as a fiscal receipt it sends before calling the API.
 - A step that cannot be done (the control is missing, the screen does not load) is recorded as not run, with the reason, and the run moves on. Two failed attempts at the same step end the run with a report.
-- A downloaded file is checked by reading the file, never by its name.
+- A downloaded file is checked by reading the file, never by its name. Chrome saves it to the owner's download folder; headless, the click's response lists it under `Events` ("Downloaded file … to …") and the file lands in the server's `--output-dir`, under a name with spaces and punctuation replaced by `-`.
 
 ## Working with the page (Chrome)
 

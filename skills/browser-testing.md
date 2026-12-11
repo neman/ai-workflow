@@ -29,7 +29,18 @@ The run record names the mode and the tool used.
 
 - Every action the profile allows on a test environment is in scope; the profile names what is left out (for example fiscal receipts).
 - Data the run creates carries the run label from the plan in its name, so runs never mix.
-- Data a step needs but does not test (a client, a sale to act on, a payment) is created through the application's API from the signed-in page, not through its forms. The address and body are copied once from the request the form sends (`read_network_requests` in Chrome; headless, the address from `browser_network_requests` and the body from `browser_network_request` with `part: "request-body"`, never the full details, which carry the `Authorization` header, and never with `filename`, which writes into the working folder) and replayed with `fetch` and the session's token; the profile says where the token is. The forms are used for the steps under test, and for every action the front end completes itself, such as a fiscal receipt it sends before calling the API.
+- Data a step needs but does not test (a client, a sale to act on, a payment) is created through the application's API from the signed-in page, not through its forms. The address and body are copied once from the request the form sends, unless the project doc already gives them, and replayed with `fetch` and the session's token; the profile says where the token is.
+  - Chrome: `read_network_requests` shows the address and method but not the body. Before submitting the form, `javascript_tool` installs a hook that records each request's method, address and body (never its headers) in a page variable, and reads that variable after the submit. A reload drops the hook. The hook below covers `XMLHttpRequest`; wrap `fetch` the same way when the app uses it.
+
+    ```js
+    window.__requests = [];
+    const open = XMLHttpRequest.prototype.open, send = XMLHttpRequest.prototype.send;
+    XMLHttpRequest.prototype.open = function (method, url) { this.__r = { method, url: String(url) }; return open.apply(this, arguments); };
+    XMLHttpRequest.prototype.send = function (body) { if (this.__r) window.__requests.push({ ...this.__r, body: typeof body === 'string' ? body : null }); return send.apply(this, arguments); };
+    'hook set';
+    ```
+
+  - Headless: the address from `browser_network_requests` and the body from `browser_network_request` with `part: "request-body"`, never the full details, which carry the `Authorization` header, and never with `filename`, which writes into the working folder. The forms are used for the steps under test, and for every action the front end completes itself, such as a fiscal receipt it sends before calling the API.
 - A step that cannot be done (the control is missing, the screen does not load) is recorded as not run, with the reason, and the run moves on. Two failed attempts at the same step end the run with a report.
 - A downloaded file is checked by reading the file, never by its name. Chrome saves it to the owner's download folder; headless, the click's response lists it under `Events` ("Downloaded file … to …") and the file lands in the server's `--output-dir`, under a name with spaces and punctuation replaced by `-`.
 
@@ -40,6 +51,7 @@ Most of a slow run is repeated clicks and screenshots, not the browser. Keep eve
 - **Steady layout.** When the profile names an element that shifts the layout on every load (a notice banner), hide it before the first click: `javascript_tool` appends a `<style>` that sets it to `display: none`. A reload drops the style, so it goes in again after each one.
 - **Click by reference.** Find the control with `find` or `read_page` and click its ref. A coordinate click takes its coordinates from a screenshot made right before it; `getBoundingClientRect` coordinates do not match the screenshot's.
 - **Batch a form.** The fields of one form and its button go into one `browser_batch`, followed by one check.
+- **API calls.** One `javascript_tool` call reads the session token from where the profile says and runs the `fetch` in the same function; it returns the response fields the next step needs, never the token. Returning the token itself is refused (`[BLOCKED: Sensitive key]`).
 - **Check by text.** An outcome is read with `get_page_text`, or with `javascript_tool` reading the table rows or the field values. A screenshot is for orienting on a new screen and for evidence a criterion asks for.
 - `javascript_tool` refuses to read a page whose address has a query string (`[BLOCKED: Cookie/query string data]`); `get_page_text` reads it.
 - Overlay dropdowns: open the list by its ref, click the option with the exact text, then read the selected value as text. A list that closed or did not open is opened again. The profile may give a script for its component library.

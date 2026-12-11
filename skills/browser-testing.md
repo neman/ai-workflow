@@ -1,10 +1,12 @@
 # Browser testing
 
-How an agent runs a test plan or a set of checks through a browser on a test environment: which tool, how it gets in, what it may do and what it hands back. The record of a run is a testing session (`../backlog.md` "Testing sessions"). The project's values (allowed addresses, the account, actions left out, the secrets file) come from the profile's `Browser testing` field (`AGENTS.md` of the backlog), which may point to a project doc that holds them; the language of every text written comes from the profile.
+How an agent runs a test plan or a set of checks through a browser on a test environment: which tool, how it gets in, what it may do and what it hands back. The record of a run is a testing session (`../backlog.md` "Testing sessions"). The project's values (allowed addresses, the account, actions left out, the secrets file, what shifts the layout, where the session token is) come from the profile's `Browser testing` field (`AGENTS.md` of the backlog), which may point to a project doc that holds them; the language of every text written comes from the profile.
 
 ## Who does what
 
 A subagent on a cheaper model drives the browser and writes the run record; the main session gives it the scenarios, reads the record and writes the tickets. The subagent's report carries every step's outcome and the exact on-screen text it was judged by. The board stays read-only for both: findings become tickets in the backlog.
+
+One subagent runs one section or scenario of the plan, then a fresh one takes the next. Every screenshot and page text stays in the subagent's context, so one subagent for a whole plan gets slower with every call. The main session hands the next subagent what it needs from the previous one: the run label and the ids of the records it created.
 
 ## Choosing the tool
 
@@ -30,8 +32,21 @@ The run record names the tool used.
 
 - Every action the profile allows on a test environment is in scope; the profile names what is left out (for example fiscal receipts).
 - Data the run creates carries the run label from the plan in its name, so runs never mix.
+- Data a step needs but does not test (a client, a sale to act on, a payment) is created through the application's API from the signed-in page, not through its forms. The address and body are copied once from the request the form sends (`read_network_requests` in Chrome, `browser_network_requests` headless) and replayed with `fetch` and the session's token; the profile says where the token is. The forms are used for the steps under test, and for every action the front end completes itself, such as a fiscal receipt it sends before calling the API.
 - A step that cannot be done (the control is missing, the screen does not load) is recorded as not run, with the reason, and the run moves on. Two failed attempts at the same step end the run with a report.
 - A downloaded file is checked by reading the file, never by its name.
+
+## Working with the page (Chrome)
+
+Most of a slow run is repeated clicks and screenshots, not the browser. Keep every call doing work:
+
+- **Steady layout.** When the profile names an element that shifts the layout on every load (a notice banner), hide it before the first click: `javascript_tool` appends a `<style>` that sets it to `display: none`. A reload drops the style, so it goes in again after each one.
+- **Click by reference.** Find the control with `find` or `read_page` and click its ref. A coordinate click takes its coordinates from a screenshot made right before it; `getBoundingClientRect` coordinates do not match the screenshot's.
+- **Batch a form.** The fields of one form and its button go into one `browser_batch`, followed by one check.
+- **Check by text.** An outcome is read with `get_page_text`, or with `javascript_tool` reading the table rows or the field values. A screenshot is for orienting on a new screen and for evidence a criterion asks for.
+- `javascript_tool` refuses to read a page whose address has a query string (`[BLOCKED: Cookie/query string data]`); `get_page_text` reads it.
+- Overlay dropdowns: open the list by its ref, click the option with the exact text, then read the selected value as text. A list that closed or did not open is opened again. The profile may give a script for its component library.
+- Formatted number inputs: click the field, `ctrl+a`, then type; without selecting first the typing appends to the old value.
 
 ## Headless setup
 
@@ -63,4 +78,5 @@ To the main session, in the profile's language:
 - each step: done, failed or not run, with the on-screen text or list value it was judged by;
 - every step that needed a second attempt, and why;
 - ids of the records the run created;
+- the run's duration and number of tool calls, so a slow run shows up;
 - anything the tool struggled with, so the plan or this skill can be corrected.

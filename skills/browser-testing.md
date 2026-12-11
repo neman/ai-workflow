@@ -62,9 +62,15 @@ claude mcp add playwright -s user -- npx -y @playwright/mcp@latest --headless --
 
 ## Working with the page (headless)
 
+Every snapshot read and every call stays in the subagent's context, so the same shortcuts as in Chrome apply:
+
+- **API calls.** One `browser_evaluate` reads the session token from where the profile says and runs the `fetch` in the same function; it returns the response fields the next step needs, never the token.
+- **Fill a form at once.** All text fields of a form go into one `browser_fill_form`.
+- **Check by text.** An outcome is read with `browser_evaluate` returning the message or the row as text (`innerText`), not by reading the snapshot file.
+- **Steps not under test in one piece.** A group of steps that only prepares the tested one (open, fill, save, read the message) runs as one `browser_run_code_unsafe`, which returns only what the next step needs, such as an id and the message. When the piece fails halfway, the report names the ids of the records it created, and the same piece is not run again with the same data.
 - After an action the server returns the executed code and the path of a snapshot file. Read the lines you need from that file with grep (`option`, `button "<label>"`, the field label); request the full snapshot only to orient on a new screen.
 - Call `browser_snapshot` and `browser_take_screenshot` without `filename`: a relative name resolves against the working folder, not the output folder.
-- Overlay dropdowns (component libraries such as PrimeNG or Angular Material): click the dropdown's trigger, grep the snapshot for the `option` and click its ref. `browser_fill_form` with type `combobox` targets native selects only.
+- Overlay dropdowns (component libraries such as PrimeNG or Angular Material): click the dropdown's trigger, grep the snapshot for the `option` and click its ref. `browser_fill_form` with type `combobox` targets native selects only. When the list is only an input and not under test, one `browser_evaluate` opens it and clicks the option with the exact text; the profile may give the selector for its component library.
 - Formatted number inputs: click the field, press `Control+a`, then `browser_type` with `slowly: true`. `fill` skips the key events the component validates on, so its message stays stale; typing without selecting first appends to the old value.
 
 ## Report

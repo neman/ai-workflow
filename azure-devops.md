@@ -173,6 +173,15 @@ When a pull request is created, what the owner confirms and what its text says a
 
 - `POST …/pullrequests?api-version=7.1` with `sourceRefName`, `targetRefName`, `title`, `description` and `workItemRefs: [{"id": "<workItemId>"}]` for every board item the branch implements. Send the body as UTF-8 bytes.
 
+### Changing the title or description
+
+What the owner confirms and what the new text says are in `board.md` "Pull requests". When auto-complete is set, Azure DevOps freezes the squash commit message at that moment in `completionOptions.mergeCommitMessage`: the title, the description and `Related work items: #<id>` as they were then. Changing `title` or `description` leaves that message as it was, so the pull request completes with the old text, and after the merge only rewriting the target branch would fix it. Change both in one call:
+
+- `PATCH …/pullRequests/<id>?api-version=7.1` with the new `title` and `description`, and the whole `completionOptions`: a new `mergeCommitMessage` in the same shape (`Merged PR <id>: <title>`, a blank line, the description, a blank line, `Related work items: #<id>` for the linked items) and every other key it holds (`mergeStrategy`, `squashMerge`, `deleteSourceBranch`, `autoCompleteIgnoreConfigIds`) with its current value. Leave `autoCompleteSetBy` out, so auto-complete stays with whoever set it. Send the body as UTF-8 bytes.
+- Read the pull request back and compare `title`, `description` and `completionOptions.mergeCommitMessage` with what was sent.
+
+Without auto-complete the message is built when the pull request is completed, so changing `title` and `description` is enough.
+
 ### Review comments
 
 Which findings are posted, and in which language, is in `board.md` "Pull requests".

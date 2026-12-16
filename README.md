@@ -15,6 +15,7 @@ What it does not do: it is not a task runner or a plugin, and it does not replac
 | `board.md` | agents | reading or writing the board or a pull request, whichever tracker it is: what is entered, what the owner confirms first, how board text and pull requests are written |
 | `azure-devops.md` | agents, people | the tracker or code host is Azure DevOps: how `board.md` is carried out there ("MCP or REST"); writing, registering or running a pipeline, changing a variable group or an environment ("Pipelines"); setting up the MCP server; before a command or script uses the token ("Handling the token") |
 | `github.md` | agents, people | the tracker or code host is GitHub: how `board.md` is carried out there with the `gh` command line; signing in ("Setup"); before a command uses the token ("Handling the token") |
+| `delivery.md` | agents | preparing a production release, making a hotfix, or bringing the branches in line after a deploy |
 | `openspec.md` | agents, people | the project plans work as [OpenSpec](https://github.com/Fission-AI/OpenSpec) changes: where they live (the backlog as an OpenSpec store), how a change relates to tickets and the board |
 | `INIT.md` | agents | setting up or checking a workspace |
 | `skills/` | agents | a skill asks for the issue tracker, triage labels or domain docs; a code review is closed after its PR is merged (`close-review.md`); release notes and the client message are written for a production release (`release-notes.md`); a test plan or checks are run through a browser (`browser-testing.md`); a release branch is deployed to a test environment and its items go to testing (`deploy-to-test.md`); a `.bacpac` is imported into a local SQL Server (`import-bacpac.md`); a request validator or the handler behind it is written or reviewed (`request-validation.md`); code is written or reviewed, for what may be a comment (`code-comments.md`) |
@@ -47,7 +48,7 @@ Open Claude Code or Codex in that folder and paste:
 Follow https://github.com/neman/ai-workflow/blob/main/INIT.md to set up this folder.
 ```
 
-The agent surveys the folder, asks a few questions (backlog name, who works here, language, shared branches, tracker), and leaves:
+The agent surveys the folder, asks a few questions (backlog name, who works here, language, shared branches, release flow, tracker), and leaves:
 
 ```text
 my-project/

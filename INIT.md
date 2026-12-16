@@ -19,13 +19,14 @@ Collect, from the workspace folder:
 - OpenSpec: `openspec --version` installed or not; in the backlog, `.openspec-store/store.yaml` and `openspec/`, and whether that store is registered on this machine (`openspec store list` names its id; registration is per machine, so a cloned backlog carries `store.yaml` but is not registered until Step 3); in each code repository, `openspec/` (a `config.yaml` with a `store:` line is the expected shape; `openspec/specs/` or `openspec/changes/` inside a code repository is planning in the wrong place, to report under Step 5);
 - loose Markdown files in the workspace folder (for example `*findings*.md`, `*notes*.md`): candidates for the backlog;
 - remote branches of each repository (`git -C <repo> branch -r`), to propose shared branches and to check the names against `.ai-workflow/workspace.md` "Branches";
+- for the release flow (`.ai-workflow/delivery.md` "Release flow"): the default branch of each repository (`git -C <repo> ls-remote --symref origin HEAD`), whether it has release and production branches, its latest tags, and, when the token already works, the branch policies and the branch of the last production pipeline run;
 - the remote address of each repository (`git -C <repo> remote get-url origin`), to tell the code host: `dev.azure.com` or `visualstudio.com` is Azure DevOps, `github.com` is GitHub.
 
 Print the survey as a table `Item | Status (exists / missing / partial)`. Everything marked `exists` is skipped below.
 
 ## Step 2: Questions
 
-Ask only what the survey did not answer. On a workspace that already has both profiles, every answer comes from them and nothing is asked. Defaults in parentheses are the recommended option.
+Ask only what the survey did not answer. On a workspace that already has both profiles, every answer comes from them and only a field or section they lack is asked. Defaults in parentheses are the recommended option.
 
 1. Backlog folder name (`ai-backlog`, or the existing one).
 2. Who works here: names of the people who run agent sessions.
@@ -37,6 +38,7 @@ Ask only what the survey did not answer. On a workspace that already has both pr
 8. Backlog commits: `owner` (the default; the agent commits the backlog only when asked), `agent, for closing reviews` (the agent commits and pushes the backlog itself after closing a code review) or `agent, for reviews` (also after the owner reports approving a reviewed pull request); `backlog.md` "Git".
 9. Spec-driven changes: `none` (the default; plans live in `plans/`) or `OpenSpec store <id>` (the backlog is an OpenSpec store and a piece of work may be planned as an OpenSpec change instead of a plan, chosen per piece of work, `openspec.md`). Asked only when `openspec --version` works or the survey found `openspec/` somewhere; the id is a kebab-case name, the backlog folder name by default.
 10. Browser testing: `none` (the default) or the test environment addresses an agent may open, the account it uses and any actions left out (`skills/browser-testing.md`); `TBD` when the project will test through a browser but the values are not known yet.
+11. Release flow (`delivery.md` "Release flow"): one question per field, each with the options from its table, and the one the survey points to first. `Production from` is asked first, per group of repositories that release the same way; with nothing to go by, recommend `main` with a tag on every deployed commit. `After a deploy` and `Release names` are asked only for repositories with a production branch; recommend `rebase, else replace`. `Added policies` lists the policies the survey found above the minimum, for the person to confirm. `TBD` when the project has not been released yet.
 
 ## Step 3: Backlog
 
@@ -65,9 +67,9 @@ Claude Code reads `AGENTS.md` directly. If, in Step 8, a fresh session does not 
 
 The workspace folder is not under version control, so the backlog keeps a copy of this file at `<backlog>/docs/agents/workspace-AGENTS.md`; that copy is how a second person or machine gets the same profile.
 
-Missing: when the copy exists, create the workspace `AGENTS.md` from it. Otherwise create it from `.ai-workflow/templates/workspace-AGENTS.md` with `<backlog>` replaced by the backlog folder name and the Profile filled from Step 2; put the branch naming deviations from Step 2 under `## Conventions`, or delete that section when there are none.
+Missing: when the copy exists, create the workspace `AGENTS.md` from it. Otherwise create it from `.ai-workflow/templates/workspace-AGENTS.md` with `<backlog>` replaced by the backlog folder name and the Profile filled from Step 2; fill `## Release flow`; put the branch naming deviations from Step 2 under `## Conventions`, or delete that section when there are none.
 
-Existing: do not overwrite it. Compare it with the template, list what the template has and the file lacks (the pointer line, missing Profile fields), propose the addition and apply it only after the person confirms.
+Existing: do not overwrite it. Compare it with the template, list what the template has and the file lacks (the pointer line, missing Profile fields, the `## Release flow` section), propose the addition and apply it only after the person confirms.
 
 In both cases, end with the copy identical to the workspace file: create or refresh `<backlog>/docs/agents/workspace-AGENTS.md`.
 

@@ -12,6 +12,16 @@ Before the first change in any repository under this folder, read `<backlog>/.ai
 - Repositories: <one entry per code repository under this folder, with one line on what it is>
 - Backlog: `<backlog>`
 
+## Release flow
+
+<!-- The options are in `<backlog>/.ai-workflow/delivery.md` "Release flow". Repositories that release the same way share a line. Delete the fields that do not apply. -->
+
+- Production from: <`main`, or `release/*` with production branch `prod`; one line per group of repositories>
+- After a deploy: <`rebase, else replace`, `rebase, else merge` or `merge`>
+- Hotfix: <`main`, or `prod` and the current release branch>
+- Release names: <version number, date, or a list of names>
+- Added policies: <what the team requires above the minimum, or `none`>
+
 ## Conventions
 
 <!-- Only what deviates from `workspace.md` "Branches" and "Committing" (a legacy branch, a different mainline), plus conventions an agent cannot read from the repositories: version bumping, CI gates. Delete this section if nothing applies. -->

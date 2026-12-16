@@ -215,6 +215,15 @@ The protection from `workspace.md` "Protected branches", as Azure DevOps policie
 | Create | `POST …/policy/configurations?api-version=7.1` with `isEnabled`, `isBlocking`, `type: { id }` and `settings`, including `scope: [{ repositoryId, refName, matchKind }]` |
 | Change | `PUT …/policy/configurations/<id>?api-version=7.1` with the whole configuration |
 
+## Default branch and branch replacement
+
+For `delivery.md` "Replacing the branches":
+
+- **Create a branch** at a commit: `git push origin <commit>:refs/heads/<branch>`.
+- **Move a pull request** to another target: `PATCH …/git/repositories/<repo>/pullrequests/<id>?api-version=7.1` with `targetRefName`. Votes stay.
+- **The default branch** is read from `defaultBranch` of `GET …/git/repositories/<repo>`. Changing it through the API answers `401` with the scopes from "Setup"; the person does it in Repos → Branches → the branch's menu → Set as default branch. Do not ask for a wider token for it.
+- **Policies** belong to the branch name, so they survive when a branch is deleted and created again under the same name.
+
 ## Pipelines
 
 Applies when the profile's `Board` section says `Pipelines: yes` and the PAT carries the pipeline scopes from "Setup". With `Pipelines: no` or a token without them, the agent writes the YAML and lists what the owner sets up by hand. Pipelines, variable groups and environments go through the REST API with the same token and the same "Handling the token" rules. Base URL: `https://dev.azure.com/<organization>/<project>/_apis`; variable groups are written at the organization level, `https://dev.azure.com/<organization>/_apis`.

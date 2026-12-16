@@ -90,7 +90,7 @@ A token, password or key never goes on a command line, into a URL, a file under 
 
 ## Code comments
 
-Code is written without comments, in production code and in tests; a comment is the exception. Clear names of methods, variables and tests say what a comment would. Two kinds have a place: a documentation comment that describes an API to its callers (`/// <summary>` in .NET, JSDoc), and one line giving a reason the code cannot show, such as a workaround for a library's behaviour. Reasoning about the change goes to the commit message or the backlog, never into the code, and comments in the surrounding code are not a style to follow. Before every commit, read the comments the diff adds and take out the rest. Before writing or reviewing code, read `skills/code-comments.md`: what goes where instead, examples and sources.
+Code is written without comments, in production code and in tests; a comment is the exception. Clear names of methods, variables and tests say what a comment would. Two kinds have a place: a documentation comment that describes an API to its callers (`/// <summary>` in .NET, JSDoc), and one line giving a reason the code cannot show, such as a workaround for a library's behaviour (a few lines only for an algorithm whose correctness does not show). Reasoning about the change goes to the commit message or the backlog, never into the code, and comments in the surrounding code are not a style to follow. Before every commit, read the comments the diff adds and take out the rest. Before writing or reviewing code, read `skills/code-comments.md`: what goes where instead, examples and sources.
 
 ## Tests
 

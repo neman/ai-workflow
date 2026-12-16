@@ -266,6 +266,9 @@ Applies when the profile's `Board` section says `Pipelines: yes` and the PAT car
 | List environments; one with its resources and tags | `GET …/distributedtask/environments?api-version=7.1-preview.1`; `GET …/distributedtask/environments/<id>?expands=resourceReferences&api-version=7.1-preview.1` |
 | Allow a pipeline to use a resource | `PATCH …/pipelines/pipelinepermissions/<environment or variablegroup>/<id>?api-version=7.1-preview.1` with `pipelines: [{ id, authorized: true }]` |
 | Start a run on a branch | `POST …/pipelines/<id>/runs?api-version=7.1` with `resources: { repositories: { self: { refName: "refs/heads/<branch>" } } }` |
+| Start a run of chosen stages on one commit | the same call with `stagesToSkip: ["<stage identifier>", …]` in the body and `version: "<full commit>"` beside `refName`. Identifiers are the `stage:` names in the YAML, not the display names. List every stage with `POST …/pipelines/<id>/preview?api-version=7.1` and `previewRun: true`, which starts nothing |
+| Stages of a run and whether they deployed | `GET …/build/builds/<runId>/timeline?api-version=7.1`, records of type `Stage`: `identifier`, `state`, `result` (`skipped` only once the build stage has finished) |
+| Tag a commit from a pipeline | `POST …/git/repositories/<repo>/annotatedtags?api-version=7.1` with `name`, `message`, `taggedObject: { objectId }`, using the run's own token. `git push` of a tag fails with `TF401027` unless the build service has Contribute, which would let every pipeline push to unprotected branches; this call needs only Create tag |
 | Read a run: steps and their result, then a step's log | `GET …/build/builds/<runId>/timeline?api-version=7.1`; `GET …/build/builds/<runId>/logs/<logId>?api-version=7.1` |
 
 Print from a run only the failed steps and the last lines of their logs; a whole log costs as much as a whole REST response ("MCP or REST").

@@ -1,6 +1,6 @@
 # Delivery
 
-Rules for the branches a project releases from: which branch goes to production, where a hotfix goes, and how the branches are brought in line after a deploy. Read this before preparing a production release, before a hotfix, and after a deploy. The calls are in the code host's file (`azure-devops.md`, `github.md`); branch names, protection and squash are in `workspace.md` "Branches".
+Rules for the branches a project releases from: which branch goes to production, where a hotfix goes, and how the branches are brought in line after a deploy. Read this before preparing a production release, before a hotfix, and after a deploy; the steps of a production release are in `skills/deploy-to-production.md`. The calls are in the code host's file (`azure-devops.md`, `github.md`); branch names, protection and squash are in `workspace.md` "Branches".
 
 ## Release flow
 
@@ -28,6 +28,14 @@ git rev-parse "origin/<release branch>^{tree}"
 ```
 
 The log lists candidates only. A hotfix merged to both branches has a different hash on each, and it may have reached one of them as several pull requests, so neither the hashes nor `git cherry` settle it. The trial merge does, and it touches no branch: when its first output line equals the tree of the release branch, nothing is missing. When it differs or reports a conflict, name the commits to the owner and stop; the missing change goes to the release branch first.
+
+## Production tags
+
+A tag on every deployed commit answers what is in production without asking anyone, and it keeps the old tip when the production branch is replaced. The pipeline makes the tag, not a person or the agent: a job after each production stage, so a failed deploy leaves no tag.
+
+- **Name:** `prod/<target>/<yyyy-MM-dd-HHmm>-<last part of the branch>`, in the team's time zone. A project with one production target leaves the target out. The date keeps a version tool from reading the tag as a version; check that the computed version is the same with and without the tag.
+- **Annotated, never moved or deleted.** A repeated deploy or a return to an older version gets a new tag, so the newest tag of a target is always what runs there.
+- **A failed tag does not fail the deploy.** The run then ends as partially succeeded and leaves no tag, so before trusting the newest tag check that no later production run exists.
 
 ## After a deploy
 

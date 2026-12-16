@@ -88,6 +88,10 @@ Every round of questions with options — grilling, brainstorming, any decision 
 
 A token, password or key never goes on a command line, into a URL, a file under version control, a backlog item or a message: a failed command prints its whole command line, and logs keep it. Read the secret from its environment variable inside the process that uses it, and report a failure by its error text, not by the command that failed. If a secret shows up in output, a log or a transcript, tell the owner at once and say where, without repeating it. The full rules, with the way to hand a token to git, are in "Handling the token" of the file for the tracker or code host the token belongs to (`azure-devops.md` for Azure DevOps, `github.md` for GitHub); read them before writing a command or script that uses one.
 
+## Code comments
+
+Code is written without comments, in production code and in tests; a comment is the exception. Clear names of methods, variables and tests say what a comment would. Two kinds have a place: a documentation comment that describes an API to its callers (`/// <summary>` in .NET, JSDoc), and one line giving a reason the code cannot show, such as a workaround for a library's behaviour. Reasoning about the change goes to the commit message or the backlog, never into the code, and comments in the surrounding code are not a style to follow. Before every commit, read the comments the diff adds and take out the rest. Before writing or reviewing code, read `skills/code-comments.md`: what goes where instead, examples and sources.
+
 ## Tests
 
 Write business tests only: tests that check behavior a user can see. Cover a gap in the test harness with an assertion in a business test that fails because of the gap — for example, a document filed under the wrong year folder — rather than a test of the seeding or wiring itself.

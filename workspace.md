@@ -89,8 +89,14 @@ Every round of questions with options — grilling, brainstorming, any decision 
 
 When the owner asks for a plan before the work, the agent reads what it needs, writes the plan and changes nothing else until the owner says to start. The owner's comments change the plan, not the code; the go-ahead covers that plan. The size of the work decides where the plan goes:
 
-- **Small work**, one session's worth: a title and about 25 short lines of Markdown, without tables, in the reply. When the tool asks for the plan in a file that it opens beside the chat for the owner's comments, as Claude Code can, the plan goes there and the reply points to it in one sentence instead of repeating it. Codex has no such panel: the plan stays in the reply, or goes into a file the owner opens in an editor.
+- **Small work**, one session's worth: a title and about 25 short lines of Markdown, without tables, in the reply. When the tool asks for the plan in a file that it opens beside the chat for the owner's comments, as Claude Code can, the plan goes there and the reply points to it in one sentence. In Codex, use the terminal review procedure below when the owner asks for a panel.
 - **Larger work**, the kind `backlog.md` "Tickets vs plans" says needs a plan (several files, an open business question, a dependency on other work): the plan goes to `<backlog>/plans/proposed/` in the layout `backlog.md` gives it, or becomes an OpenSpec change when the owner chooses one (`openspec.md`), so that every agent and every later session finds it. A file in a temporary folder is not that plan: it is gone with the session.
+
+### Plan review in Codex on Windows
+
+For a small plan, write the Markdown to a temporary file. For larger work, open the plan in its backlog or OpenSpec location. Add a `## Comments` section when the plan format permits it. If the owner's Codex session is in a known Windows Terminal window, open the file in a right-hand pane using `wt.exe -w <window> split-pane -V <editor> <plan-file>`. Pass the editor and plan paths as separate arguments. If the session is outside Windows Terminal or its window is unknown, open the editor in a dedicated Windows Terminal window.
+
+Use an available terminal editor with Markdown syntax highlighting, such as Microsoft Edit 2.0 or later. If only a plain terminal editor is available, it can still be used for comments. If the editor cannot open, give the owner the file path or put the small plan in the reply. Ask the owner to save comments and tell you when they are ready. Reread the saved file before revising the plan, and wait for the owner's go-ahead before implementation.
 
 ## Tokens and other secrets
 

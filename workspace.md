@@ -85,6 +85,13 @@ When the file already exists, the keys go into it. `.claude/settings.local.json`
 
 Every round of questions with options — grilling, brainstorming, any decision with alternatives — goes through the interactive choice tool (`AskUserQuestion` in Claude Code, the equivalent elsewhere): one entry per question, the recommended option first and marked `(Recommended)`. Facts and reasoning may precede the call as text; the questions themselves go into the tool. The tool takes at most four questions per call, so a larger round is two consecutive calls. This holds even when a skill prescribes a text format for its questions: typed answers to a numbered list are slow and get lost.
 
+## A plan before the work
+
+When the owner asks for a plan before the work, the agent reads what it needs, writes the plan and changes nothing else until the owner says to start. The owner's comments change the plan, not the code; the go-ahead covers that plan. The size of the work decides where the plan goes:
+
+- **Small work**, one session's worth: a title and about 25 short lines of Markdown, without tables, in the reply. When the tool asks for the plan in a file that it opens beside the chat for the owner's comments, as Claude Code can, the plan goes there and the reply points to it in one sentence instead of repeating it. Codex has no such panel: the plan stays in the reply, or goes into a file the owner opens in an editor.
+- **Larger work**, the kind `backlog.md` "Tickets vs plans" says needs a plan (several files, an open business question, a dependency on other work): the plan goes to `<backlog>/plans/proposed/` in the layout `backlog.md` gives it, or becomes an OpenSpec change when the owner chooses one (`openspec.md`), so that every agent and every later session finds it. A file in a temporary folder is not that plan: it is gone with the session.
+
 ## Tokens and other secrets
 
 A token, password or key never goes on a command line, into a URL, a file under version control, a backlog item or a message: a failed command prints its whole command line, and logs keep it. Read the secret from its environment variable inside the process that uses it, and report a failure by its error text, not by the command that failed. If a secret shows up in output, a log or a transcript, tell the owner at once and say where, without repeating it. The full rules, with the way to hand a token to git, are in "Handling the token" of the file for the tracker or code host the token belongs to (`azure-devops.md` for Azure DevOps, `github.md` for GitHub); read them before writing a command or script that uses one.

@@ -1,0 +1,18 @@
+# Estimate
+
+A checklist for estimating a piece of work before it starts: hours per role and per deliverable, the calendar, the assumptions the numbers stand on, and the text for whoever asked (a client proposal, a manager's question). The record lives in `estimates/<topic>/` of the backlog (`../backlog.md` "Estimates"). The working day and each person's time records come from the profile's `Time records` field, and the language of every text from its `Language` (`AGENTS.md` of the backlog). The hours actually spent are reported later by `time-report.md`, which checks them against this estimate's scope and out-of-scope list.
+
+## Steps
+
+1. **Fix the scope.** Name the source of what is estimated: a plan, an OpenSpec change, a client request, board items. Write the out-of-scope list as explicitly as the scope: what a reader could assume is included and is not. Ask the owner the open business questions that change the size; one left unanswered becomes an assumption in step 7.
+2. **Take the inventory** of the code the work touches: the modules, files and stored procedures, with their size, and the branch they were read on. Mark what was read and what is assumed.
+3. **Break the work into deliverables**: one per board item where items exist, otherwise one per item that would become a board item. Each deliverable names what it covers in concrete terms (entities, screens, endpoints, migrations, documents) and gets a range of days, low and high, per role (backend, frontend, worker, …). A deliverable without a range or without a stated basis is not done.
+4. **Add the work that is not development**, each on its own line with its basis: specification and board items, code review and the fixes after it, QA, release and deploy, meetings, support during acceptance. Waiting for the client (a signature, data, a template) is calendar time, not hours; it goes into step 6.
+5. **Calibrate.** Read `estimates/calibration.md`: the ratio of actual to estimated hours of finished work, kept apart for work done with and without agents. Apply the ratio of the rows like this work and name them. With no such rows, give two variants: without agents, and with agents through a factor per deliverable with its reason (mechanical change across many files falls further than a new business rule, whose cost is in specification and checking).
+6. **Hours and calendar.** A table of roles with days and hours (days × the working day from the profile), the critical path, and a calendar in weeks: what runs in parallel, what waits for what, and each precondition on the client's side with the week it is needed by.
+7. **Risks and assumptions**: each with what grows, and by how much, when it does not hold.
+8. **Write the record** in `estimates/<topic>/<yyyy-mm-dd>-<name>.md`, the name in the profile's language: the status, the source, the inventory, the tables of steps 3 to 6, the calibration rows used, the risks, and what was read in code against what the owner confirmed.
+9. **Write the text for the asker** in its own file in the same folder, when there is one to write: in the client's terms, as the screens and documents name things; one number (working days or hours) with the assumptions it holds under and the out-of-scope list; no board ids, ranges or inventory unless the owner asks for them.
+10. **Report to the owner**: the total and its range, the two or three assumptions that move it most, and the questions still open.
+
+The text for the asker is a draft until the owner sends it. When the owner says it was sent, record the date, the recipient and the number given in the record, and set its status to `completed`.

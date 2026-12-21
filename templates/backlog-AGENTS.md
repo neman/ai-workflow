@@ -26,6 +26,7 @@ If `.ai-workflow/` is empty, run `git submodule update --init` first. Before cre
 - Decisions: `docs/agents/decisions.md`
 - Backlog commits: <owner | agent, for closing reviews | agent, for reviews>
 - Spec-driven changes: <OpenSpec store `<id>` | none>
+- Time records: <working day in hours; per person, where their hours are recorded (a timesheet file and its columns, a board field) or none> (`.ai-workflow/skills/estimate.md`, `.ai-workflow/skills/time-report.md`)
 - Browser testing: <allowed environment addresses, account, actions left out, secrets file and key for headless runs | pointer to the project doc with them | none>
 
 ## Field map
@@ -45,6 +46,8 @@ If `.ai-workflow/` is empty, run `git submodule update --init` first. Before cre
 - Browser testing: `.ai-workflow/skills/browser-testing.md`
 - Deploy to test: `.ai-workflow/skills/deploy-to-test.md`
 - Deploy to production: `.ai-workflow/skills/deploy-to-production.md`
+- Estimate: `.ai-workflow/skills/estimate.md`
+- Time report: `.ai-workflow/skills/time-report.md`
 
 ## Project notes
 

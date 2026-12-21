@@ -16,6 +16,7 @@ The backlog `AGENTS.md` carries:
 - `Domain docs`: where the glossary and architecture decisions live, and the glossary's language rules.
 - `Decisions`: the file that records the dated history behind these rules for this project.
 - `Spec-driven changes`: `OpenSpec store <id>` when the project may plan work as OpenSpec changes kept in this backlog, beside plans (`openspec.md`), or `none`.
+- `Time records`: the working day in hours, and where each person's hours are recorded (a timesheet file and its columns, a board field) or `none` for that person (`skills/estimate.md`, `skills/time-report.md`).
 - `Browser testing`: what an agent testing through a browser needs (`skills/browser-testing.md`): the allowed test environment addresses, the account, actions left out, and for headless runs the secrets file and key name; or a pointer to the project doc that holds them; or `none`.
 
 ### Concepts the field map covers
@@ -41,6 +42,7 @@ Every label the module writes into items, so a non-English profile can map each 
 - `support/resolved/<case>/`: closed support cases kept for reference
 - `support/triage/<project>-<period>/`: email review packages with a message index and proposed classifications; cases and tickets are created only after owner review
 - `releases/<yyyy-mm-dd>-<release>/`: one folder per production release: what went out, what the release needed, and the message sent to the client
+- `estimates/<topic>/`: one folder per piece of work that is estimated or whose hours are reported: the records and the texts sent from them; `estimates/calibration.md` compares estimates with the hours spent
 - `architecture/`: architecture decisions (`architecture/adr/`), diagrams and system improvement notes
 - `docs/<topic>/`: optional, created when needed: reference material the work relies on and no other folder holds, such as third-party or external API documentation, or the agent decision log (`docs/agents/`). Each topic opens with a `README.md` naming its source, the date and version taken, and what was left out and why. No secrets; large binaries (screenshots, installers, full exports) stay outside the backlog and the README says where.
 - `archive/`: obsolete or superseded material
@@ -281,6 +283,17 @@ A production release gets a folder in `releases/`, named after the release date 
 - the client message in its own file, as sent. The next release's message starts from it, so keep the text exactly as it went out.
 
 The steps are a checklist in `skills/release-notes.md`.
+
+## Estimates
+
+A piece of work that is estimated before it starts, or whose hours are reported for a client or a manager, gets a folder in `estimates/`, named after the work (`<topic>`, kebab-case in the profile's language). Both kinds of record of the same work share the folder. Inside it:
+
+- `<yyyy-mm-dd>-<name>.md`: one record per estimate or time report, carrying the status: `proposed` while the numbers wait for the owner's confirmation, `in-progress` once confirmed and until the text built from them is sent, `completed` when it was sent, `rejected` when it is dropped. It names its sources, so the numbers can be traced: what was read in code, which time records and board query, and which numbers were reconstructed and confirmed by the owner.
+- each text sent from a record (a proposal, a specification of hours for an invoice) in its own file, as sent; or a link to it from the record when it lives elsewhere.
+
+`estimates/calibration.md` holds one table row per piece of work that had an estimate and then a time report: the date, the topic, the estimate with its unit, whether the work was done with agents, the actual hours within the agreed scope, and the ratio of actual to estimated. Rows are added, not changed.
+
+The steps are checklists in `skills/estimate.md` and `skills/time-report.md`.
 
 ## Email triage
 

@@ -4,8 +4,8 @@ A checklist for reporting the hours spent on a piece of work, finished or in par
 
 ## Steps
 
-1. **Fix the scope and the period.** Name the top board item (a Feature or an Epic) or the list of items, the period, and the estimate or proposal the work was agreed on, with its scope and out-of-scope list: an estimate made by `estimate.md`, or the proposal the client received. Read every descendant of the top item, any state, recursively, and the items carrying the work's tag; an item outside the tree that belongs to the work is named and the owner confirms it.
-2. **Take the recorded hours.** For each person with a time record, sum their hours per item of step 1. List the rows of the period whose item is outside the list but whose text names the work, and ask about each. Recorded hours are facts: copy them as they stand.
+1. **Fix the scope and the period.** Name the top board item (a Feature or an Epic) or the list of items, the period, and the estimate or proposal the work was agreed on, with its scope and out-of-scope list: an estimate made by `estimate.md`, or the proposal the client received. Read every descendant of the top item, any state, recursively, and the items carrying the work's tag; an item outside the tree that belongs to the work is named and the owner confirms it. For support, the items are the cases of the support log in the status asked for (resolved, by default) within the period; the cases left out (in progress, waiting, rows without a status) are named with whatever hours they carry.
+2. **Take the recorded hours.** For each person with a time record, sum their hours per item of step 1. List the rows of the period whose item is outside the list but whose text names the work, and ask about each. A log that records hours per item, already summed over everyone (a support log), is taken per item instead; an item with an empty cell takes the hours from a personal record that names it, and the record says so. Recorded hours are facts: copy them as they stand.
 3. **Reconstruct the hours of a person without a record.** Collect, day by day, the traces of their work on these items:
    - commits in the code repositories and in the backlog (the plan or change of the work, the reviews of its pull requests);
    - pull requests they created, and those they reviewed with the number of iterations;
@@ -18,7 +18,7 @@ A checklist for reporting the hours spent on a piece of work, finished or in par
 6. **Mark what is left**: the items of the work not done yet, and the steps still ahead (release, joint testing, acceptance). Name them without hours unless the owner asks for an estimate of them (`estimate.md`).
 7. **Show the owner and wait**: per person the recorded hours and the reconstructed range with its middle, the work beyond the scope, and what is left. The owner picks each reconstructed number, the middle by default; that confirmation is what the client document may use.
 8. **Write the record** in `estimates/<topic>/<yyyy-mm-dd>-<name>.md`, the name in the profile's language: the status, the sources (time record files, board query, repositories, period), the table per item and person, the reconstruction with its days and traces, the work beyond the scope, what is left, and the confirmed numbers.
-9. **Write the client document** in its own file in the same folder, or in the format the owner names (then link it from the record):
+9. **Write the client document** in its own file in the same folder, or in the format the owner names (then link it from the record, and when the owner exports it, as Word or PDF, the exported file goes into the folder too):
    - the header: client, contractor, subject, the proposal it rests on with its date, the period, the state of the work;
    - a summary: total hours and person-days (hours divided by the working day), the part within the agreed scope, and the comparison with the estimate;
    - a table per deliverable in the client's terms, following the proposal's own list, with a column of hours per role (roles, not names, unless the owner asks) and a total row;
@@ -28,6 +28,6 @@ A checklist for reporting the hours spent on a piece of work, finished or in par
 
    No board ids, pull requests or internal ranges; only the confirmed numbers.
 10. **Calibrate.** When the work had an estimate, add a row to `estimates/calibration.md` (`../backlog.md` "Estimates"): the estimate and its unit, whether the work was done with agents, the actual hours within the agreed scope, and the ratio.
-11. **Report to the owner**: the totals, the line beyond the scope, what is left, the empty cells of the client document, and a one-paragraph answer ready for whoever asked for the number.
+11. **Report to the owner**: the totals, the line beyond the scope, what is left, the empty cells of the client document, and a short answer ready for whoever asked for the number: the total in hours and person-days, then the hours by kind of work (development, analysis, review, support by outcome type), without the names of the people. Support with change requests is split, since a change request may be billed as development.
 
 The client document is a draft until the owner sends it. When the owner says it was sent, record the date and the recipient in the record and set its status to `completed`.

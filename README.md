@@ -22,6 +22,10 @@ What it does not do: it is not a task runner or a plugin, and it does not replac
 | `templates/` | `INIT.md` | the two profile files it fills in |
 | `scripts/` | people, agents | `Set-AdoPat.ps1` stores the Azure DevOps token (`azure-devops.md` "Setup", step 2); `Update-AiWorkflow.ps1` updates the module in every project at once ("Update or change the module"); `Get-AdoWorkItem.ps1`, `Get-AdoPullRequest.ps1` and `Add-AdoPullRequestComment.ps1` (with `AdoRest.psm1`) read work items and pull requests and post review comments (`azure-devops.md` "MCP or REST") |
 
+## Manual SQL Server BACPAC export
+
+The project owner runs [Export-Bacpac.ps1](scripts/Export-Bacpac.ps1) in an interactive PowerShell console with `-ConfigPath` pointing to the project's local PowerShell data file in its backlog. The profile sets the source server, database, output directory, DacFx directory, certificate trust policy and the names of the optional credential environment variables. PowerShell 7 needs a modern .NET SqlPackage distribution compatible with its runtime (for example, .NET 10 uses PowerShell 7.6). Windows PowerShell 5.1 uses the .NET Framework build of DacFx. The script prompts for credentials when the variables are absent. Agents prepare non-secret profile values and show the command.
+
 ## Prerequisites
 
 - Windows with PowerShell 5.1 or 7: the status listing, the token storage and the MCP wrapper are PowerShell and `.cmd`

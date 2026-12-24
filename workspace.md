@@ -62,7 +62,7 @@ A commit message, in every repository of the project including the backlog, foll
 - a subject line of about 50 characters, capitalised, without a trailing period;
 - a blank line, then a body in sentences that says what the problem was and why this change is the right way to solve it, including alternatives considered and rejected; not a list of the files touched;
 - the imperative mood throughout, as if giving the codebase an order: "Make the login timeout configurable", not "Made …", "Makes …" or "This commit makes …";
-- the board item named as `#<id>` in the body when the branch carries one.
+- the board item named as `#<id>` in the body when the branch carries one; the backlog has its own form (`backlog.md` "Git (this folder)").
 
 ### Agent attribution is off in every repository
 

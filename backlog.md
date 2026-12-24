@@ -11,7 +11,7 @@ The backlog `AGENTS.md` carries:
 - `Who works here`: people who run sessions here. The **owner** is the person running the session.
 - `Language`: the language of items and board text.
 - `Field map`: a table `Concept | Label`, or the sentence "labels are the canonical English names".
-- `Board`: `Tracker`, the fields the tracker's file names for reaching it (`Organization`, `Project`, `MCP server` and `Pipelines` for Azure DevOps; `Repository` and `Visibility` for GitHub), `Work item types` (the hierarchy, top down), `Acceptance criteria field` (or `none`), `QA tests from the board: yes|no`. Board writes follow `board.md`, together with the tracker's own file (`azure-devops.md` or `github.md`).
+- `Board`: `Tracker`, the fields the tracker's file names for reaching it (`Organization`, `Project`, `MCP server`, `Pipelines`, `Wiki`, `Deploy to test` and `Deploy to production` for Azure DevOps; `Repository` and `Visibility` for GitHub), `Work item types` (the hierarchy, top down), `Acceptance criteria field` (or `none`), `QA tests from the board: yes|no`, `States set by the agent` (the state changes the agent makes on its own, or `none`, the default). Board writes follow `board.md`, together with the tracker's own file (`azure-devops.md` or `github.md`).
 - `Code host`: where the code repositories and their pull requests are; the tracker, when the line is missing. Pull requests follow `board.md` "Pull requests" and the code host's file.
 - `Domain docs`: where the glossary and architecture decisions live, and the glossary's language rules.
 - `Decisions`: the file that records the dated history behind these rules for this project.
@@ -53,6 +53,8 @@ Every label the module writes into items, so a non-English profile can map each 
 The backlog is its own repository, not an application. Everything is committed and pushed straight to the default branch; there are no feature branches and no pull requests here, so never ask about a branch or suggest creating one. This is the one exception to the shared-branch reminder in `workspace.md`, which applies to the code repositories only.
 
 Commits and pushes are still the owner's call: commit only when asked, and include only the files from the current work. Other sessions edit and commit the same files in parallel, so read `git diff --cached` before every commit; a file you edited may already be staged by another session.
+
+When the tracker is Azure DevOps, a backlog commit message names a board item by its type and number without `#` ("PBI 1234"). Azure DevOps links every `#<id>` in a pushed commit to that item as "Fixed in Commit", and a backlog commit only records work. In the code repositories `#<id>` stays (`workspace.md` "Committing").
 
 The profile's `Backlog commits` field names the one standing exception. With `agent, for closing reviews` the agent commits and pushes the backlog itself after closing a review ([Code reviews](#code-reviews), "Closing"), with only the files that closing touched. With `agent, for reviews` it does that, and also after the owner reports an approval ([Code reviews](#code-reviews), "Approval"), with only the files that approval names. With `owner`, the default, nothing is committed without being asked. A rejected push means someone pushed in the meantime: `git pull --rebase`, then push again; never force.
 
@@ -216,7 +218,7 @@ When the owner reports that they approved a pull request this backlog has a revi
 
 ### Closing
 
-A review is closed by the agent, not left to the owner to ask for. At the start of every session in the backlog, and whenever the owner asks, list the reviews whose `Status` is `in-progress` and read each one's PR (the code host's file, "Reading a pull request"; the words for its state, approvals and threads are in `board.md` "Pull requests"). A PR that is still open is left alone and not mentioned. For one that is merged or closed without merging, in this order:
+A review is closed by the agent, not left to the owner to ask for. When the session's work concerns a code review, a pull request, or a ticket, plan or support case that names one, and whenever the owner asks, list the reviews whose `Status` is `in-progress` and read each one's PR (the code host's file, "Reading a pull request"; the words for its state, approvals and threads are in `board.md` "Pull requests"). A PR that is still open is left alone and not mentioned, unless it must not be squashed (`workspace.md` "Protected branches", "Warn about it every time"). For one that is merged or closed without merging, in this order:
 
 - `Status` becomes `completed` (merged) or `rejected` (closed without merging), with the date, the merge commit, who approved and who merged, and the state of every thread the review posted. A thread still open on a merged PR is named in the status line; the agent does not resolve it.
 - A `## Closing` section (label from the profile's field map) says how the PR ended, whether every condition the findings stated holds (a companion PR merged, a release order kept) and which findings outlive the PR. Each of those is a ticket by the rule above; one that has no ticket yet gets it now, and the review gets the pointer.

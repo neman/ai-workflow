@@ -21,6 +21,7 @@ If `.ai-workflow/` is empty, run `git submodule update --init` first. Before cre
   - Work item types: <e.g. Epic → Feature → PBI → Task>
   - Acceptance criteria field: <e.g. `Microsoft.VSTS.Common.AcceptanceCriteria` | none>
   - QA tests from the board: <yes | no>
+  - States set by the agent: <none | the state changes the agent makes on its own, per work item type and event>
 - Code host: <Azure DevOps | GitHub | none; with its own fields beneath when it is not the tracker>
 - Domain docs: <`CONTEXT.md` and `architecture/adr/`; language rules of the glossary when the language is not English>
 - Decisions: `docs/agents/decisions.md`

@@ -17,7 +17,7 @@ Read the file at the path the user passes. Given a board work item id, grep `tic
 
 ## The board
 
-A skill never writes to the board on its own. Show the owner the exact list of items, write only after the owner confirms that list, then write the returned work item ids back into the ticket or plan in the same session. What the list names follows `../board.md` "Entering items"; so do an item's state, closing and deleting: people set them, not agents.
+A skill never writes to the board on its own. Show the owner the exact list of items, write only after the owner confirms that list, then write the returned work item ids back into the ticket or plan in the same session. What the list names follows `../board.md` "Entering items"; so do an item's state, closing and deleting: people set them, apart from the state changes the profile's `States set by the agent` names.
 
 ## Comments
 

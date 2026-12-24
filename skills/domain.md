@@ -7,7 +7,7 @@ How engineering skills consume the project's domain documentation. The profile's
 - the glossary (`CONTEXT.md` at the backlog root unless the profile says otherwise): the domain terms;
 - `architecture/adr/`: the ADRs that touch the area you are about to work in. Other notes in `architecture/` may also be relevant.
 
-If any of these files do not exist, **proceed silently**. Do not flag their absence and do not suggest creating them upfront. The `/domain-modeling` skill creates them lazily when terms or decisions actually get resolved.
+If any of these files do not exist, **proceed silently**. Do not flag their absence and do not suggest creating them upfront. The `/domain-modeling` skill creates them lazily when terms or decisions actually get resolved. It writes to the files the profile's `Domain docs` names, also when the skill itself suggests other names, such as `GLOSSARY.md` or `docs/adr/`.
 
 ## File structure
 

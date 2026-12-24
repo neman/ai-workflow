@@ -130,7 +130,7 @@ These rules apply to every command and script that uses the PAT: REST calls, git
 Whatever a call returns stays in the session's context for every later turn, so the route is chosen by what comes back:
 
 - **Reading** work items and pull requests: the scripts below. They print only what a task needs, a fifth to a seventh of the raw response with the command included. When a work item is read through the MCP server instead, pass `fields` on `wit_work_item`; `get_batch` without `fields` returns neither the description nor the criteria.
-- **Board writes** (creating and changing work items, their comments): the MCP server. It handles Markdown fields and encoding, and REST costs about as much here, mostly in the tokens the agent writes.
+- **Board writes** (creating and changing work items, their comments): the MCP server. It handles Markdown fields and encoding, and REST costs about as much here, mostly in the tokens the agent writes. In a Markdown field Azure DevOps shows a plain `"` as `&quot;` and `&` as `&amp;`, in inline code too: write typographic quotation marks, leave `&` out, and give URL parameters as a list.
 - **Pull requests**, reading and commenting: the scripts. The MCP `repositories` domain stays out of the registration: its pull request responses are two to three times the scripts' output and its tools carry the largest schemas.
 
 Print only the fields the task needs; a whole REST response (`ConvertTo-Json`) costs many times more and adds nothing.

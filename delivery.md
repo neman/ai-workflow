@@ -8,13 +8,14 @@ The flow differs from project to project, so the workspace `AGENTS.md` names it 
 
 | Field | Options |
 |---|---|
+| `Work goes into` | per repository: `main`, `dev`, or the current `release/*`; work branches are cut from it and their pull requests target it |
 | `Production from` | per repository: `main`, or `release/*` with a production branch (`prod`) that holds what is deployed |
 | `After a deploy` | `rebase, else replace`; `rebase, else merge`; `merge` ("After a deploy" below) |
 | `Hotfix` | `main`; or the production branch and the current release branch, one pull request to each |
 | `Release names` | a version number, a date, or a list of names and the order it is used in |
 | `Added policies` | what the team requires above the minimum of `workspace.md` "Protected branches" |
 
-A repository deployed from `main` has no production branch to align and no release names, so only `Production from`, `Hotfix` and `Added policies` apply. This is the recommended flow for a new project: `main`, with a tag on every deployed commit.
+A repository deployed from `main` has no production branch to align and no release names, so only `Work goes into`, `Production from`, `Hotfix` and `Added policies` apply. This is the recommended flow for a new project: `main`, with a tag on every deployed commit.
 
 ## Nothing on the production branch is missing
 

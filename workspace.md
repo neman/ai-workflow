@@ -47,6 +47,15 @@ The branch's merge strategy allows squash only. The one exception is a pull requ
 
 Whoever creates the branch sets the protection up; an agent lists the settings and applies them after the owner confirms. The host's file has the settings and the calls (`azure-devops.md` "Branch policies").
 
+### Worktrees
+
+A worktree lives inside the repository it belongs to, never in a folder beside it: from the repository root, `git worktree add .worktrees/<id> <branch>`, or `.worktrees/<short-name>` when there is no board item. A review or a check that needs another commit uses `git worktree add --detach .worktrees/<name> <commit>`.
+
+- **Before the first one in a repository**, run `git check-ignore .worktrees/x/a`. When it prints nothing, add `/.worktrees/` and `/.claude/worktrees/` to `.git/info/exclude`.
+- **Whoever creates a worktree removes it.** One made for a review, a build or a test run is removed in the same session. One made for a work branch is removed once its pull request is completed.
+- **Before removing**, check that it holds no uncommitted files, no commits missing from the remote or the completed pull request, and no ignored files that cannot be produced again. Then `git worktree remove <path>`, without `--force`, and never by deleting the folder. The branch stays.
+- **What gets left behind** is collected by `scripts/Remove-MergedWorktree.ps1` (Azure DevOps repositories): it removes the worktrees that pass these checks and have a completed pull request, clears Angular caches unused for a week in the others, and reports the old and the large ones with the reason they stayed. `-WhatIf` lists what it would do. The backlog profile says where it is scheduled.
+
 ## Committing
 
 The agent commits its finished work on the work branch: each commit holds one finished step that builds, and only the files of the task (read `git diff --cached` before committing). It never commits to a shared branch, and tells the owner what each commit changed.

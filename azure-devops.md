@@ -146,6 +146,7 @@ In `scripts/`, PowerShell 7. Each takes `-Organization` and `-Project` from the 
 | `Get-AdoPullRequest.ps1 -Repository <repo> -Branch <branch>` | every pull request of that source branch, any status |
 | `Add-AdoPullRequestComment.ps1 -Repository <repo> -Id <id> -BodyFile <file.md> …` | posts a comment from a UTF-8 file and reads it back ("Review comments") |
 | `Find-AdoCollectingPullRequest.ps1 [-Repository …] [-Notify] [-LogPath <file>]` | open pull requests that collect other pull requests and must not be squashed (`workspace.md` "Protected branches"), in every enabled repository unless `-Repository` names some; `-Notify` shows a Windows notification per finding and on failure, for a scheduled run |
+| `Remove-MergedWorktree.ps1 -Path <workspace> [-WhatIf] [-Notify] [-LogPath <file>]` | removes the local worktrees whose pull request is completed and that hold nothing else, clears unused Angular caches in the others, and lists what stays and why (`workspace.md` "Worktrees"); `-WhatIf` changes nothing |
 
 ```powershell
 & "<backlog>\.ai-workflow\scripts\Get-AdoPullRequest.ps1" -Organization <organization> -Project "<project>" -Repository <repo> -Id <id> -Iterations -Threads

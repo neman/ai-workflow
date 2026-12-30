@@ -60,10 +60,10 @@ The agent never deletes a branch (`workspace.md` "Branches"), so the steps are s
 
 1. **Agent:** the check from "Nothing on the production branch is missing".
 2. **Agent, after confirmation:** create the next release branch from the tip of the current one, named by `Release names`.
-3. **Agent, after confirmation:** when no tag holds the tip of the production branch, create `old-<production branch>` from it as a backup.
+3. **Agent:** check that a production tag holds the tip of the production branch, and name the tag to the owner. The tag is the backup, so no backup branch is made. When no tag holds the tip, stop and ask the owner before the branch is deleted.
 4. **Agent, after confirmation:** move every open pull request from the old release branch to the new one, and read back the target.
 5. **Person:** when the old release branch is the repository's default branch, make the new one the default. This is a repository setting that the agent's token does not reach, and a default branch cannot be deleted.
 6. **Person:** delete the production branch and create it again at once from the deployed commit.
 7. **Agent:** verify that the production branch is on the deployed commit, the default branch is the new release branch, no open pull request targets the old one, and the policies cover both new branches.
-8. **Person, only after step 7:** delete the old release branch and the backup.
+8. **Person, only after step 7:** delete the old release branch.
 9. **Agent:** update the places that name the old release branch as the current one (the profile, topic `AGENTS.md` files), and give the owner a line for the team: new work starts from the new release branch, and a local production branch is reset with `git fetch --prune` and `git checkout -B <production branch> origin/<production branch>`.
